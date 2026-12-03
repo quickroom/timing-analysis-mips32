@@ -1,4 +1,4 @@
-# First-round difference-of-means baseline
+# Reference first-round difference-of-means attack
 
 The score table is [`baseline_scores.csv`](baseline_scores.csv): **16 rows × 256 numeric columns**, with no header. Row `i` is original AES key byte position `i` (0–15); column `g` is candidate byte value `g` (0–255, so column 0 is `00` and column 255 is `ff`). Values are absolute differences of mean `t`, measured in CPU cycles according to the [project FAQ](https://people.rit.edu/bbbics/622-MaG6x3Wa/). A larger score indicates a stronger timing difference for this particular test, not proof that the guess is correct.
 

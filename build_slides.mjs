@@ -30,13 +30,13 @@ function bullets(slide,items,left,top,width,size=21,line=38){items.forEach((x,i)
  box(s,'A 32-byte cache line holds eight four-byte table entries. The observable signal is therefore a cache-line group, not a direct byte value.',90,470,1040,70,22,ink,true); footer(s,3);}
 //4
 {const s=p.slides.add(); title(s,'Attack methods','Preliminary byte-ranking methods were tested before the successful joint attack');
- const items=[['Baseline: difference of means','First-round K0 rankings; eight-way ties'],['Preliminary variants','Profiles, histograms, DPA, neural; no full key'],['Successful attack','Expanded final round; 120 K10 pair factors'],['Key recovery','Belief propagation, schedule inversion, AES check']];
+ const items=[['Reference attack','Difference of means; first-round K0 rankings'],['Preliminary variants','Profiles, histograms, DPA, neural; no full key'],['Successful attack','Expanded final round; 120 K10 pair factors'],['Key recovery','Belief propagation, schedule inversion, AES check']];
  items.forEach((r,i)=>{const y=170+i*100; box(s,`${i+1}`,90,y,40,40,25,blue,true); box(s,r[0],150,y,350,34,22,navy,true); box(s,r[1],520,y,640,36,19,ink); rect(s,150,y+50,1010,1,'#D9D9D9','#D9D9D9');}); footer(s,4);}
 //5
 {const s=p.slides.add(); title(s,'Training comparison','Full-key recovery is the decisive criterion');
- const rows=[['Dataset','Baseline K0','Expanded K10'],['t00','No complete key','Exact labeled K10'],['t01','No complete key','Exact labeled K10']];
+ const rows=[['Dataset','Reference K0','Expanded K10'],['t00','No complete key','Exact labeled K10'],['t01','No complete key','Exact labeled K10']];
  rows.forEach((r,i)=>{const y=205+i*78; rect(s,90,y,800,60,i===0?navy:(i%2?pale:'#FFFFFF'),'#D9D9D9'); [r[0],r[1],r[2]].forEach((v,j)=>box(s,v,120+[0,280,560][j],[y+17][0],[150,220,290][j],30,18,i===0?'#FFFFFF':(j===2?blue:ink),i===0||j===2));});
- box(s,'The baseline demonstrates leakage but cannot resolve all key bits.',930,205,270,115,19,navy,true); bullets(s,['Eight guesses per cache line','Joint K10 recovery succeeds'],930,380,270,18,65); footer(s,5);}
+ box(s,'The reference attack demonstrates leakage but cannot resolve all key bits.',930,205,270,115,19,navy,true); bullets(s,['Eight guesses per cache line','Joint K10 recovery succeeds'],930,380,270,18,65); footer(s,5);}
 //6
 {const s=p.slides.add(); title(s,'Expanded final-round attack','Global pair constraints resolve the weak single-byte signal');
  bullets(s,['For each byte pair (i,j), test 65,536 candidate K10 pairs','Keep traces where the two inverse-S-box indices share a cache line','Use conditional mean timing as the pair cost','Keep the lowest 16 candidates with threshold weights','Combine all 120 pair factors with min-sum belief propagation'],92,180,1050,20,48);
