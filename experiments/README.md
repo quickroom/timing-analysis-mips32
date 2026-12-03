@@ -17,6 +17,7 @@ Every method tried is kept here as a runnable Python script with saved training 
 | Small neural cache-line model | [`neural_line_model.py`](neural_line_model.py) | [`neural_results.csv`](neural_results.csv) | Original `k` bytes |
 | Oracle collision diagnostic | [`oracle_collision.py`](oracle_collision.py) | [`oracle_collision_results.csv`](oracle_collision_results.csv) | One original byte at a time, with 15 known |
 | AES round-key inversion | [`round_key_inversion.py`](round_key_inversion.py) | [`round_key_inversion_results.csv`](round_key_inversion_results.csv) | Full schedule from one supplied round key |
+| Expanded-final-round parameter sweep | [`expanded_round_sweep.py`](expanded_round_sweep.py) | [`expanded_round_sweep_results.csv`](expanded_round_sweep_results.csv) | Joint K10 recovery on t00/t01 only |
 
 The baseline scores each candidate byte by the absolute difference of mean timing for a predicted first-round table line versus other lines. The first-round sweep tries raw timing, clipped timing, and three timing thresholds with line-zero, per-position template, and pooled template scores. DPA models use S-box or input Hamming weight and S-box output bits. Pairwise collision models rank 32 possible XOR line-group differences for each of 24 same-table byte pairs; those ranks are **not directly comparable** to the 256-guess byte ranks.
 
@@ -38,6 +39,8 @@ The neural model has one-hot cache-line inputs, eight hidden units, and predicts
 The oracle collision diagnostic uses the 15 other known key bytes when ranking each held-out byte. Even with that extra information, its best `slow10k` direction had mean ranks 95.0 and 92.0, with no true byte group ranked first. It is a signal check, **not** a valid independent attack.
 
 The key-schedule inversion script succeeds for every supplied `k0`–`k10`: it reconstructs the labeled master key and all 11 round keys for both training files, and AES encryption matches 16/16 checked plaintext/ciphertext pairs per file. It uses a **given round key**, not timing. See [`RECOVERY_STATUS.md`](RECOVERY_STATUS.md) for the distinction.
+
+The expanded-final-round sweep tested threshold weights `tau=16,32,64` and timing filters `t <= 1.5*min(t)` and `t <= 3*min(t)`. The `1.5x` and `2x` filters recovered both labeled K10 values exactly; the `3x` filter failed on both. The existing blind result used the conservative `2x` filter with `tau=16`, so the sweep does not alter or retest the blind dataset.
 
 Each result CSV includes per-byte (or per-pair) true ranks as well as the mean. The two labeled keys are the only validation cases, so selecting features using these results can overfit them.
 
