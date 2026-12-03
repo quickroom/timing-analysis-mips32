@@ -1,0 +1,9 @@
+dataset,method,k10_candidate,true_k10,exact,mean_byte_rank,notes
+t00,single-byte final-round,91c1c0a534411161e0d8c9e6936752a9,1cd774a6ac3da23c63757c9515ea8f73,false,122.125,Independent cache-line variance; no pair constraints
+t01,single-byte final-round,0d4484417d4a06164382f1f17f1e49f2,18e9e9a61cd3352f279ce348497c870c,false,114.0625,Independent cache-line variance; no pair constraints
+t00,expanded final-round 16 adjacent pairs,b010203dac3da23c63757c95a009e78e,1cd774a6ac3da23c63757c9515ea8f73,false,,Sparse graph; min-sum BP; threshold 16
+t01,expanded final-round 16 adjacent pairs,564cf37ff1cae6fe9b21107c2f9de75b,18e9e9a61cd3352f279ce348497c870c,false,,Sparse graph; min-sum BP; threshold 16
+t00,expanded final-round 120 pairs + local search,b0ff207eace9f33cfd757cb0a091e700,1cd774a6ac3da23c63757c9515ea8f73,false,,Full graph but coordinate descent; threshold 16
+t01,expanded final-round 120 pairs + local search,314c1d7f00040da1cab0767c499dcd00,18e9e9a61cd3352f279ce348497c870c,false,,Full graph but coordinate descent; threshold 16
+t00,expanded final-round 120 pairs + min-sum BP,1cd774a6ac3da23c63757c9515ea8f73,1cd774a6ac3da23c63757c9515ea8f73,true,,Successful joint optimizer; threshold 16
+t01,expanded final-round 120 pairs + min-sum BP,18e9e9a61cd3352f279ce348497c870c,18e9e9a61cd3352f279ce348497c870c,true,,Successful joint optimizer; threshold 16
