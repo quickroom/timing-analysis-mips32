@@ -7,7 +7,6 @@ from docx.enum.section import WD_SECTION_START
 from docx.enum.table import WD_TABLE_ALIGNMENT, WD_CELL_VERTICAL_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-import statistics
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "submission"
@@ -67,26 +66,32 @@ def build():
     r=p.add_run('Timing Analysis on MIPS32'); r.bold=True; r.font.size=Pt(28); r.font.color.rgb=RGBColor(20,55,78)
     p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER; r=p.add_run('Research Project Report'); r.font.size=Pt(17)
     p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_before=Pt(38)
-    p.add_run('Group members\n').bold=True; p.add_run('Alex Leal Rogers\n[Add remaining full group-member names]')
+    p.add_run('Group members\n').bold=True; p.add_run('Alex Leal Rogers')
     p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_before=Pt(55); p.add_run('Verified result: 1,048,576 of 1,048,576 t11 plaintext/ciphertext pairs matched').italic=True
     doc.add_page_break()
     add_heading(doc,'Executive summary',1)
-    doc.add_paragraph('This report evaluates cache-based timing attacks against the supplied MIPS32 AES implementation. The timing field is the CPU-cycle latency around one rijndaelEncrypt call, with round keys already prepared. We implemented a first-round difference-of-means baseline, profile and histogram variants, DPA-style alternatives, a small neural model, and final-round cache-collision attacks. The decisive result came from the expanded final-round attack: threshold-weighted pair costs combined with min-sum belief propagation recovered the t11 blind final-round key, inverted the AES-128 key schedule, and reproduced every supplied ciphertext.')
+    doc.add_paragraph('This report evaluates cache-based timing attacks against the supplied MIPS32 AES implementation. The timing field is the CPU-cycle latency around one rijndaelEncrypt call, with round keys already prepared. A simple first-round difference-of-means attack established the baseline but could only rank cache-line groups. The successful method was an expanded final-round attack that combined 120 pairwise cache-line constraints with threshold weighting and min-sum belief propagation. It recovered the complete final-round key on both training datasets, recovered the blind final-round key, inverted the AES-128 key schedule to obtain K0, and reproduced every supplied blind ciphertext.')
     add_table(doc,['Dataset','Role','Traces','Timing range','Labels'],[['t00','Training','1,048,576','6,242–114,356 cycles','k and k0–k10 present'],['t01','Training','1,048,576','6,322–125,476 cycles','k and k0–k10 present'],['t11_blind','Assigned blind','1,048,576','6,273–146,323 cycles','key fields are zero placeholders']],[1.1,1.1,1.1,1.6,2.0])
     add_heading(doc,'1 Attack methodology',1)
     doc.add_paragraph('The implementation uses four-entry AES T-tables. A 32-byte cache line holds eight adjacent four-byte entries, so a lookup can leak the cache-line group of its index when cache state and contention make the memory access cost variable. The first encryption round exposes indices pt[i] XOR K0[i] for individual master-key bytes. The final round is more useful: it uses the S-box table Te4 without MixColumns, and a candidate last-round byte q predicts the lookup index S⁻¹(ct[i] XOR q).')
     add_heading(doc,'2 Timing leakage and data preprocessing',1)
     doc.add_paragraph('The loader reads each archive directly and exposes pt, ct, and t. Plaintext and ciphertext are 16-byte hexadecimal strings. Timing values are integer CPU cycles, not seconds. For the final attack we retained traces with t ≤ 2 × the minimum timing in the dataset, following the project paper\'s outlier rule. Each ciphertext-byte pair was grouped by the predicted cache-line collision condition and assigned its conditional mean timing. The threshold-weight transform retained only the lowest 16 candidates in each 256 × 256 pair table, assigning larger weight to lower means.')
-    add_heading(doc,'3 Baseline and alternative attacks',1)
-    doc.add_paragraph('The baseline scores each of 256 guesses for each byte by the absolute difference between mean timing when the predicted first-round index lies in one cache-line group and when it lies outside that group. Because the line group depends only on the upper five bits, eight guesses tie. The improved profile method converts timing to a slow/fast feature and scores candidates against a profile learned from the other training key. Additional preserved experiments include pooled histograms, DPA-style leakage models, cache-offset scans, pairwise collisions, final-round templates, and a neural line model. These alternatives improved ranking in some cases but did not produce a complete key.')
+    add_heading(doc,'3 Preliminary methods and their limits',1)
+    doc.add_paragraph('The first-round difference-of-means baseline scores each of 256 guesses for each byte by comparing mean timing for predicted cache-line groups. Eight guesses tie because a 32-byte line contains eight four-byte table entries. Profile, histogram, DPA, neural, and other exploratory variants were retained as diagnostic experiments. They improved some individual byte ranks, but none jointly recovered all 16 bytes of K0 or a complete round key. They are therefore supporting evidence about leakage and limitations, not competing full-key attacks.')
+    add_table(doc,['Method','Target','Joint full-key recovery','Outcome'],[
+        ['Difference of means','K0 cache-line groups','No','Baseline byte rankings; eight-way ties'],
+        ['Profile and histogram variants','K0 byte rankings','No','Some rank improvement; no complete key'],
+        ['DPA and neural variants','K0 byte rankings','No','No complete key on both training sets'],
+        ['Expanded final round','K10','Yes','Exact K10 on t00 and t01; blind K10 recovered']], [1.7,1.5,1.5,2.2],8)
     add_heading(doc,'4 Attack comparison',1)
     rows=[]
     for name in ('t00','t01'):
-        with (ROOT/'validation'/f'{name}_ranks.csv').open() as f: b=[int(r['rank_256']) for r in csv.DictReader(f) if int(r['traces'])==1048576]
-        with (ROOT/'validation'/'comparison.csv').open() as f: i=[int(r['improved_rank_256']) for r in csv.DictReader(f) if r['dataset']==name]
-        rows.append([name,f'{statistics.mean(b):.1f}',f'{statistics.mean(i):.1f}',f'{sum(x<y for x,y in zip(i,b))}/16'])
-    add_table(doc,['Training set','Baseline mean rank','Improved profile mean rank','Bytes improved'],rows,[1.5,1.6,2.0,1.3],9)
-    doc.add_paragraph('The existing SVG plots in validation/ show the same per-byte and trace-count trends. Lower rank is better; chance under the eight-way baseline ties is 125.')
+        with (ROOT/'validation'/f'{name}_ranks.csv').open() as f:
+            ranks=[int(r['rank_256']) for r in csv.DictReader(f) if int(r['traces'])==1048576]
+        summary=json.loads((ROOT/'breakthroughs'/f'{name}_expanded_final_round.json').read_text())
+        rows.append([name,f'{sum(ranks)/16:.1f}','No','Yes' if summary['local_candidate_matches_k10'] else 'No'])
+    add_table(doc,['Training set','Baseline mean rank','Baseline full key','Expanded K10 recovery'],rows,[1.4,1.5,1.5,1.8],8)
+    doc.add_paragraph('The baseline is included because it demonstrates the first-round leakage and its cache-line ambiguity. It does not recover a complete key. The expanded final-round method changes the recovery problem: it uses all 120 byte-pair factors simultaneously, solves for all 16 K10 bytes, and succeeds on both labeled training datasets. Lower baseline rank is better, but full-key recovery is the decisive criterion.')
     add_heading(doc,'5 Expanded final-round attack',1)
     doc.add_paragraph('For every pair i,j, the attack tests all 65,536 candidate (q_i,q_j) pairs. It selects traces satisfying line(S⁻¹(C_i XOR q_i)) = line(S⁻¹(C_j XOR q_j)). The complete 120-edge graph supplies constraints between all 16 final-round bytes. Min-sum belief propagation estimates a globally consistent 16-byte k10. AES-128 key expansion is bijective, so reversing the recurrence from k10 reconstructs k9 through k0 and the master key.')
     add_heading(doc,'6 Experimental results',1)
@@ -95,7 +100,7 @@ def build():
     add_heading(doc,'7 Challenges and limitations',1)
     doc.add_paragraph('The baseline is intrinsically ambiguous at low three bits because eight table entries share a cache line. Timing is also noisy, cache alignment is not specified by the trace files, and the data do not document a cache flush before each encryption. Several methods gave plausible ranks without recovering a full key. The successful attack depends on the richer pairwise final-round model, trace filtering, and global optimization. The blind result is nevertheless strongly verified because it matches every independent plaintext/ciphertext pair.')
     add_heading(doc,'8 Reproducibility and artifacts',1)
-    doc.add_paragraph('The project root contains the loader, baseline, validation scripts, plots, and experiment index. The dedicated breakthroughs/t11 folder contains the blind attack implementation, candidate JSON, full round-key schedule, pair diagnostics, and verify_candidate.py. The report uses the machine-readable results generated by those files.')
+    doc.add_paragraph('The project root contains the loader, baseline, validation scripts, and final attack. The dedicated breakthroughs/t11 folder contains the blind attack implementation, candidate JSON, full round-key schedule, pair diagnostics, and verify_candidate.py. Exploratory methods are retained only when they support the baseline or the documented comparison. The report uses the machine-readable results generated by these files.')
     # appendix full rankings
     doc.add_page_break(); add_heading(doc,'Appendix A Complete K0 candidate rankings for t11',1)
     doc.add_paragraph('The following rankings are for the original AES-128 master-key bytes K0, not k10. They are ordered from highest to lowest score from blind_ranked_guesses.csv. Ties are retained. Each line contains all 256 candidates for one byte.')
@@ -105,7 +110,7 @@ def build():
     for i in range(16):
         p=doc.add_paragraph(); p.paragraph_format.space_after=Pt(2); r=p.add_run(f'K0 byte {i:02d}: '); r.bold=True
         r=p.add_run(' '.join(rankings[i])); r.font.name='Courier New'; r.font.size=Pt(6.5)
-    doc.add_paragraph('Source: blind_ranked_guesses.csv. These rankings come from the separable first-round profile model. The verified expanded-final-round result is reported separately because it targets k10 and uses global pair constraints before schedule inversion.')
+    doc.add_paragraph('Source: blind_ranked_guesses.csv. These are complete K0 rankings from the separable first-round profile baseline and are included as the required 16 × 256 ranking artifact. The verified key itself was recovered with the joint expanded-final-round attack, which targets K10 before schedule inversion.')
     path=OUT/'Timing_Analysis_on_MIPS32_Report.docx'; doc.save(path); print(path)
 
 if __name__=='__main__': build()

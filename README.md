@@ -17,16 +17,16 @@ The recovered AES-128 master key reproduced **1,048,576 / 1,048,576** supplied c
 
 The final attack uses 120 ciphertext-byte-pair factors. For each candidate pair of final-round bytes, it tests whether the inverse S-box indices share a 32-byte `Te4` cache line. Timing means are filtered with `t <= 2 * min(t)`, threshold-weighted at `tau=16`, and combined with min-sum belief propagation. AES-128 key-schedule inversion then converts recovered `K10` to `K0`.
 
-The baseline difference-of-means and other attempted methods remain in the repository for comparison.
+The simple first-round baseline remains in the repository to document the limitation of single-byte cache-line scoring. The final repository keeps only methods and artifacts used by the report's argument.
 
 ## Contents
 
 - `load_data.py`: archive/JSON loader
-- `score_baseline.py`, `score_improved.py`, `validate_baseline.py`: baseline and validation
-- `experiments/`: DPA, histogram, neural, cache-offset, pairwise, and schedule experiments
+- `score_baseline.py`, `validate_baseline.py`: baseline and training validation
+- `experiments/expanded_round_sweep.py`: training-only parameter robustness check
 - `breakthroughs/t11/`: reproducible blind attack and exhaustive AES verifier
 - `validation/`: rank tables and plots
-- `submission/`: final report PDF/DOCX and presentation PPTX
+- `submission/`: final report PDF/DOCX and final presentation PPTX
 
 ## Reproducing the blind result
 
@@ -39,6 +39,10 @@ python3 breakthroughs/t11/verify_candidate.py
 ```
 
 The verifier should report `1048576` matches.
+
+## Training-only method comparison
+
+The baseline does not recover a complete key because each cache line represents eight table entries. The expanded final-round attack is the only method retained as a full-key timing attack. Its threshold and filtering sweep recovered both labeled K10 values for `t00` and `t01` with `t <= 1.5 * min(t)` and `t <= 2 * min(t)`; `3 * min(t)` failed on both. The reported blind result uses the verified `2 * min(t)`, `tau=16` configuration.
 
 ## Data handling
 
