@@ -30,4 +30,4 @@ AES-128 key-schedule inversion gives all round keys in `t11_candidate_recovery.j
   breakthroughs/t11/verify_candidate.py
 ```
 
-The CSV contains all 120 pair diagnostics; the JSON contains the candidate, recovered master key, complete schedule, and verification count.
+The JSON contains the candidate, recovered master key, complete schedule, and verification count.
