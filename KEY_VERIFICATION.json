@@ -1,0 +1,19 @@
+{
+  "dataset": "t11_blind",
+  "cipher": "AES-128-ECB, one 16-byte block, no padding",
+  "known_key_control": "t00 first plaintext/ciphertext pair matched",
+  "improved_selected_candidate": "08287028b89868f86088c070b8402830",
+  "baseline_selected_candidate": "b07858f8482890b8c8a8c85080b8b000",
+  "improved_top_tie_sample_size": 1024,
+  "sample_seed": 0,
+  "sample_rule": "selected candidate first, then unique uniform choices from each byte's eight top guesses",
+  "total_unique_candidates_tested": 1025,
+  "first_pair_plaintext": "0eea1930f1c4bf5a57b5cf7fbdf93caf",
+  "first_pair_expected_ciphertext": "4d8e2bf4211f972e6407f61638e1f153",
+  "improved_selected_ciphertext": "d4361cc6e9c148638987247ef213cb72",
+  "first_pair_matches": 0,
+  "confirmed_keys": [],
+  "tested_candidates_file": "tested_candidates.csv",
+  "best_ranked_guesses_file": "blind_ranked_guesses.csv",
+  "unsearched_top_tie_combinations": 281474976709632
+}

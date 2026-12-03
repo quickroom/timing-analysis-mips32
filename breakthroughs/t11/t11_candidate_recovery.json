@@ -1,0 +1,22 @@
+{
+  "dataset": "t11_blind",
+  "method": "expanded final round, full 120 pairs, t <= 2*min, threshold-weight tau=16, min-sum belief propagation",
+  "k10_candidate": "30bfd5db843251e52c3d452e7522a7c2",
+  "master_candidate": "ff418fff04b26dda29b32b5849a6f1b9",
+  "round_keys": {
+    "k0": "ff418fff04b26dda29b32b5849a6f1b9",
+    "k1": "dae0d9c4de52b41ef7e19f46be476eff",
+    "k2": "787fcf6aa62d7b7451cce432ef8b8acd",
+    "k3": "410172b5e72c09c1b6e0edf3596b673e",
+    "k4": "3684c07ed1a8c9bf6748244c3e234372",
+    "k5": "009e80ccd1364973b67e6d3f885d2e4d",
+    "k6": "6caf6308bd992a7b0be7474483ba6909",
+    "k7": "d85662e465cf489f6e280fdbed9266d2",
+    "k8": "1765d7b172aa9f2e1c8290f5f110f627",
+    "k9": "c6271b10b48d843ea80f14cb591fe2ec",
+    "k10": "30bfd5db843251e52c3d452e7522a7c2"
+  },
+  "aes_matches_all_traces": 1048576,
+  "total_traces_checked": 1048576,
+  "candidate_verified_all_traces": true
+}

@@ -1,0 +1,9 @@
+{
+  "dataset": "t01",
+  "pairs": 120,
+  "true_k10": "18e9e9a61cd3352f279ce348497c870c",
+  "local_candidate_k10": "18e9e9a61cd3352f279ce348497c870c",
+  "local_candidate_matches_k10": true,
+  "true_objective": -343.0,
+  "local_objective": -343.0
+}

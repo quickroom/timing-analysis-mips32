@@ -1,0 +1,10 @@
+{
+  "method": "weighted pooled timing histogram",
+  "dataset": "t11_blind",
+  "sample_size": 1024,
+  "sample_seed": 1,
+  "selected_candidate": "2030d8c0a8c818d8b098984078b820e0",
+  "confirmed_keys": [],
+  "total_tied_full_keys": 281474976710656,
+  "tested_file": "histogram_verification.csv"
+}

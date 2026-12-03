@@ -1,0 +1,22 @@
+{
+  "dataset": "t11_blind",
+  "method": "expanded final round, full 120 pairs, t <= 2*min, 16 coordinate-descent starts",
+  "k10_candidate": "ff8237f1d13b2300333d45031d0aa700",
+  "master_candidate": "5203f06bb3f08e916da5d0676db48d15",
+  "round_keys": {
+    "k0": "5203f06bb3f08e916da5d0676db48d15",
+    "k1": "de5ea9576dae27c6000bf7a16dbf7ab4",
+    "k2": "d484246bb92a03adb921f40cd49e8eb8",
+    "k3": "db9d482362b74b8edb96bf820f08313a",
+    "k4": "e35ac85581ed83db5a7b3c5955730d63",
+    "k5": "7c8d33a9fd60b072a71b8c2bf2688148",
+    "k6": "19816120e4e1d15243fa5d79b192dc31",
+    "k7": "1607a6e8f2e677bab11c2ac3008ef6f2",
+    "k8": "8f452f8b7da35831ccbf72f2cc318400",
+    "k9": "531a4cc02eb914f1e20666032e37e203",
+    "k10": "ff8237f1d13b2300333d45031d0aa700"
+  },
+  "aes_matches_all_traces": 0,
+  "total_traces_checked": 1048576,
+  "candidate_verified_all_traces": false
+}

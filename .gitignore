@@ -1,0 +1,19 @@
+# Raw trace archives and JSON contain the supplied datasets and training labels.
+*.tar.gz
+t00.json
+t01.json
+t11_blind.json
+
+# Local/runtime noise
+.DS_Store
+__pycache__/
+node_modules/
+.build_slides/
+.codex-finalizer/
+submission/rendered_report/
+submission/deck_rendered/
+*.inspect.ndjson
+
+# Editor metadata
+.vscode/
+.idea/
