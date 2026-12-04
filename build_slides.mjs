@@ -30,7 +30,7 @@ function bullets(slide,items,left,top,width,size=21,line=38){items.forEach((x,i)
  box(s,'A 32-byte cache line holds eight four-byte table entries. The observable signal is therefore a cache-line group, not a direct byte value.',90,470,1040,70,22,ink,true); footer(s,3);}
 //4
 {const s=p.slides.add(); title(s,'Attack methods','Preliminary byte-ranking methods were tested before the successful joint attack');
- const items=[['Reference attack','Difference of means; first-round K0 rankings'],['Preliminary variants','Profiles, histograms, DPA, neural; no full key'],['Successful attack','Expanded final round; 120 K10 pair factors'],['Key recovery','Belief propagation, schedule inversion, AES check']];
+ const items=[['Reference attack','Difference of means; first-round K0 rankings'],['Profiled variants','Templates, DPA/CTA, NumPy MLP; no full key'],['Successful attack','Expanded final round; 120 K10 pair factors'],['Key recovery','Belief propagation, schedule inversion, AES check']];
  items.forEach((r,i)=>{const y=170+i*100; box(s,`${i+1}`,90,y,40,40,25,blue,true); box(s,r[0],150,y,350,34,22,navy,true); box(s,r[1],520,y,640,36,19,ink); rect(s,150,y+50,1010,1,'#D9D9D9','#D9D9D9');}); footer(s,4);}
 //5
 {const s=p.slides.add(); title(s,'Training comparison','Full-key recovery is the decisive criterion');
@@ -53,7 +53,7 @@ function bullets(slide,items,left,top,width,size=21,line=38){items.forEach((x,i)
  rect(s,110,385,930,105,'#EAF4EA','#7EB77E'); box(s,'1,048,576 / 1,048,576 ciphertexts matched',155,417,850,40,28,'#1D5E2A',true);
  box(s,'The complete round-key schedule is stored in machine-readable JSON.',110,555,980,30,19,ink); footer(s,8);}
 //9
-{const s=p.slides.add(); title(s,'Challenges and limitations','Why simple timing scores were insufficient'); bullets(s,['Eight guesses share each first-round cache-line group','Cache alignment and cache-flush behavior are not specified','Noise and warm-cache effects weaken single-byte contrasts','DPA, neural, and histogram variants improved some ranks but failed to recover a full key','The expanded attack needs global optimization and careful filtering'],95,175,1050,20,49); footer(s,9);}
+{const s=p.slides.add(); title(s,'Challenges and limitations','Why simple timing scores were insufficient'); bullets(s,['Eight guesses share each first-round cache-line group','Cache alignment and cache-flush behavior are not specified','Noise and warm-cache effects weaken single-byte contrasts','Templates, DPA/CTA, and NumPy MLP improved ranks but failed full-key recovery','A CNN/autoencoder is not justified by only two fixed-key archives','The expanded attack needs global optimization and careful filtering'],95,155,1050,20,49); footer(s,9);}
 //10
 {const s=p.slides.add(); title(s,'Conclusion','A timing-only final-round model recovered and verified the blind AES key');
  box(s,'The central finding',100,190,350,34,24,blue,true); box(s,'Pairwise cache-line collisions expose enough K10 structure to solve the global key problem when combined with threshold weighting and belief propagation.',100,240,470,150,25,navy,true);

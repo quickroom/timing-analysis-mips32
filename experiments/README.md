@@ -24,3 +24,22 @@ values. Exact candidates and outcomes are in
 These negative results are intentional: they show that the success comes from
 the joint 120-edge cache-collision constraints and global min-sum optimization,
 not from an arbitrary single-byte score or a sparse/local search.
+
+## Profiled and DPA-style methods
+
+The following scripts implement the other method families suggested for this
+project. They read only `t00.tar.gz` and `t01.tar.gz` and use the supplied keys
+only to report validation ranks:
+
+| Script | Output | Method |
+| --- | --- | --- |
+| `dpa_models.py` | `dpa_results.csv` | Timing DPA/CTA-style S-box HW, input HW, and bit models |
+| `cross_key_template.py` | `cross_key_template_results.csv` | Leave-one-key-out cache-line template attack |
+| `neural_line_model.py` | `neural_results.csv` | Small NumPy MLP over cache-line timing features |
+| `single_byte_final_round.py` | `t00_single_byte_final_round.json`, `t01_single_byte_final_round.json` | Independent K10 byte scoring |
+
+The DPA, template, and MLP methods improve some individual ranks but none
+recovers a complete round key on both files. Their exact ranks are retained so
+the report can distinguish exploratory methods from the successful joint
+attack. Hardware and source-code assumptions are documented in
+[`METHOD_AUDIT.md`](../METHOD_AUDIT.md).

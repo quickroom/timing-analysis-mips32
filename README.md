@@ -24,6 +24,8 @@ The simple first-round reference attack remains in the repository to document th
 - `load_data.py`: archive/JSON loader
 - `score_baseline.py`, `validate_baseline.py`: baseline and training validation
 - `experiments/expanded_round_sweep.py`: training-only parameter robustness check
+- `experiments/dpa_models.py`, `cross_key_template.py`, `neural_line_model.py`: training-only DPA/CTA, profiled-template, and NumPy-MLP experiments
+- `METHOD_AUDIT.md`: exact Te-table lookup dependencies and MIPS32 cache geometry
 - `breakthroughs/t11/`: reproducible blind attack and exhaustive AES verifier
 - `validation/`: rank tables and plots
 - `submission/`: final report PDF/DOCX and final presentation PPTX
