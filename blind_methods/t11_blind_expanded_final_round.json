@@ -1,0 +1,10 @@
+{
+  "dataset": "t11_blind",
+  "pairs": 120,
+  "k10_candidate": "30bfd5db843251e52c3d452e7522a7c2",
+  "k0_candidate": "ff418fff04b26dda29b32b5849a6f1b9",
+  "objective": -664.0,
+  "aes_matches": 1048576,
+  "total_traces": 1048576,
+  "verified": true
+}

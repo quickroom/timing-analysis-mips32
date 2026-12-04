@@ -51,7 +51,7 @@ function bullets(slide,items,left,top,width,size=21,line=38){items.forEach((x,i)
  box(s,'K10',110,200,150,32,22,muted,true); box(s,'30bfd5db843251e52c3d452e7522a7c2',300,198,760,36,23,navy,true);
  box(s,'K0 master key',110,285,180,32,22,muted,true); box(s,'ff418fff04b26dda29b32b5849a6f1b9',300,283,760,36,23,blue,true);
  rect(s,110,385,930,105,'#EAF4EA','#7EB77E'); box(s,'1,048,576 / 1,048,576 ciphertexts matched',155,417,850,40,28,'#1D5E2A',true);
- box(s,'The complete round-key schedule is stored in machine-readable JSON.',110,555,980,30,19,ink); footer(s,8);}
+ box(s,'Other methods produced rankings, but none independently verified a full key.',110,535,1080,30,18,ink); box(s,'The complete round-key schedule is stored in machine-readable JSON.',110,580,980,30,18,ink); footer(s,8);}
 //9
 {const s=p.slides.add(); title(s,'Challenges and limitations','Why simple timing scores were insufficient'); bullets(s,['Eight guesses share each first-round cache-line group','Cache alignment and cache-flush behavior are not specified','Noise and warm-cache effects weaken single-byte contrasts','Templates, DPA/CTA, and NumPy MLP improved ranks but failed full-key recovery','A CNN/autoencoder is not justified by only two fixed-key archives','The expanded attack needs global optimization and careful filtering'],95,155,1050,20,49); footer(s,9);}
 //10

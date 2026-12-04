@@ -1,0 +1,30 @@
+{
+  "dataset": "t11_blind",
+  "methods": {
+    "reference_dom": {
+      "target": "K0",
+      "top_candidate": "b07858f8482890b8c8a8c85080b8b000",
+      "rankings": "t11_blind_reference_dom_rankings.csv"
+    },
+    "dpa_sbox_hw": {
+      "target": "K0",
+      "top_candidate": "2834ee367c30c7bbe9a9267e3bd3a560",
+      "rankings": "t11_blind_dpa_sbox_hw_rankings.csv"
+    },
+    "template": {
+      "target": "K0",
+      "top_candidate": "08287028b89868f86088c070b8402830",
+      "rankings": "t11_blind_template_rankings.csv"
+    },
+    "mlp": {
+      "target": "K0",
+      "top_candidate": "3010f068c8b0a080b0b89078889060b0",
+      "rankings": "t11_blind_mlp_rankings.csv"
+    },
+    "independent_final_k10": {
+      "target": "K10",
+      "top_candidate": "63b3c47ca17cbccd408458bfa9e769c0",
+      "rankings": "t11_blind_independent_final_k10_rankings.csv"
+    }
+  }
+}

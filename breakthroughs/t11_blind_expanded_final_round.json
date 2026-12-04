@@ -1,0 +1,9 @@
+{
+  "dataset": "t11_blind",
+  "pairs": 120,
+  "true_k10": null,
+  "local_candidate_k10": "30bfd5db843251e52c3d452e7522a7c2",
+  "local_candidate_matches_k10": false,
+  "true_objective": null,
+  "local_objective": -664.0
+}
