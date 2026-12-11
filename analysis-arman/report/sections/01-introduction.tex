@@ -1,0 +1,14 @@
+\section{Introduction}
+
+This report describes the recovery of the AES-128 key of the blind dataset \texttt{t11\_blind} from
+encryption times. The target is a MediaTek MT7621 (MIPS 1004Kc) running the table-based reference AES
+implementation, compiled with full loop unrolling. Its L1 data cache has 32-byte lines, and each table
+entry has 4 bytes, so one cache line holds $\delta = 8$ entries and a 256-entry table spans 32 lines.
+Each dataset contains $2^{20}$ traces (plaintext, ciphertext, time) under one fixed key. The training
+sets \texttt{t00} and \texttt{t01} also provide the key and all round keys. We used them to validate
+the attacks and to choose the timing filter. The blind set provides no key information.
+
+We follow the final-round attacks of Bonneau and Mironov~\cite{BM06}. Both the simple and the expanded
+attack recover the blind key
+$K_0 = \texttt{ff418fff04b26dda29b32b5849a6f1b9}$, and the correct value of every master-key byte is
+ranked first.

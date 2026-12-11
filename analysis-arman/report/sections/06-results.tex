@@ -1,0 +1,21 @@
+\section{Experimental results}
+\label{sec:results}
+
+\paragraph{Training validation.} With all filtered traces, both attacks recover the true keys
+\[
+  K_0^{\texttt{t00}} = \texttt{8d934ff407d6651972ff6bb3ad781a32}, \qquad
+  K_0^{\texttt{t01}} = \texttt{2058e696f89b29a05e08e3cf7880bbee}.
+\]
+The simple attack finds all 15 values $\Delta_j$. In the
+expanded attack the true pair ranks first among 65{,}536 guesses in all 15 tables, and the first
+candidate for $\kten{0}$ is correct.
+
+\paragraph{Blind dataset.} Both attacks return
+\[
+  K_{10} = \texttt{30bfd5db843251e52c3d452e7522a7c2}, \qquad
+  K_0 = \texttt{ff418fff04b26dda29b32b5849a6f1b9}.
+\]
+The key check on a known plaintext--ciphertext pair accepts this key for both attacks.
+
+\paragraph{Effectiveness.} The full dataset contains about $32$ times the traces the expanded attack
+needs, and twice the traces the simple attack needs (Table~\ref{tab:rankn}).

@@ -1,0 +1,37 @@
+\section{Attack comparison}
+
+Table~\ref{tab:compare} summarises the two attacks. To compare their efficiency, we drew random subsets
+of $N$ raw traces (five per size), applied the same filter, and recorded the mean rank of the correct
+master-key byte (Table~\ref{tab:rankn}). For \texttt{t11\_blind} the reference is the recovered key.
+The training sets show similar thresholds.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lll}
+\toprule
+ & Simple & Expanded \\
+\midrule
+Detected collision & same table index & same cache line \\
+Hypotheses per pair & 256 XOR values & 65{,}536 byte pairs \\
+Result per pair & $\kten{i}\xor\kten{j}$ & $\kten{i}$ and $\kten{j}$ \\
+Raw traces for rank 1 & $2^{19}$ & $2^{15}$ \\
+\bottomrule
+\end{tabular}
+\caption{Simple and expanded final-round attacks.}
+\label{tab:compare}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\input{generated/rank_vs_traces.tex}
+\caption{Mean rank of the correct $K_0$ byte for \texttt{t11\_blind} over five random subsets
+  (1 is best, about 128 is guessing).}
+\label{tab:rankn}
+\end{table}
+
+The expanded attack reaches rank 1 from $2^{15}$ raw traces. The simple attack needs $2^{19}$.
+The expanded attack sees eight times more collisions, one for each table entry in a cache line. Bonneau
+and Mironov~\cite{BM06} report a similar gain on a Pentium III. The expanded attack costs more computation, about one second per dataset against a fraction of a second for the
+simple attack.
