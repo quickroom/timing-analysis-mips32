@@ -43,3 +43,47 @@ recovers a complete round key on both files. Their exact ranks are retained so
 the report can distinguish exploratory methods from the successful joint
 attack. Hardware and source-code assumptions are documented in
 [`METHOD_AUDIT.md`](../METHOD_AUDIT.md).
+
+## Training timing filter comparison
+
+[`timing_filter_comparison.py`](timing_filter_comparison.py) compares the
+recorded durations in `t00.tar.gz` and `t01.tar.gz`. Each archive has 1,048,576
+measurements. The analysis uses the `t` field in CPU cycles and preserves
+recording order. Only the two training archives are opened.
+
+| Filter | t00 retained | t01 retained | t00 IQR (cycles) | t01 IQR (cycles) |
+| --- | ---: | ---: | ---: | ---: |
+| None | 1,048,576 (100%) | 1,048,576 (100%) | 5,260 | 5,254 |
+| `t < 10,000` | 598,568 (57.08%) | 597,610 (56.99%) | 320 | 325 |
+| `t < 18,000` | 1,045,603 (99.72%) | 1,045,584 (99.71%) | 5,253 | 5,246 |
+| `t <= 1.5 × min(t)` | 598,377 (57.07%) | 597,456 (56.98%) | 320 | 324 |
+| `t <= 2 × min(t)` | 724,241 (69.07%) | 764,366 (72.90%) | 438 | 528 |
+| `t <= 3 × min(t)` | 1,045,713 (99.73%) | 1,045,737 (99.73%) | 5,253 | 5,246 |
+
+The 10,000-cycle cutoff and the 1.5× minimum cutoff select nearly the same
+lower-latency population in both recordings. Their retained sets differ by 191
+measurements on `t00` and 154 on `t01`. The 18,000-cycle and 3× minimum cutoffs
+trim the high tail while leaving the central spread close to its original
+value. The 2× minimum cutoff retains 69.07% of `t00` and 72.90% of `t01`, with
+retention varying across blocks from 63.9% to 72.1% and 70.1% to 76.0%,
+respectively.
+
+The last-quarter unfiltered median was 1 cycle lower than the first-quarter
+median on `t00` and 2 cycles lower on `t01`. Local variation was larger. The
+5th-to-95th percentile span of the 4,096-trace block medians was about 28 and
+30 cycles, respectively. Every block is defined before filtering so the time
+windows remain comparable. These are descriptive measurements of timing and
+sample selection. A narrower distribution alone gives no evidence of reduced
+secret-dependent leakage.
+
+From the repository root, with NumPy installed and both archives one directory
+above the repository, run the following command. Pass a different `--data-dir`
+if the archives are stored elsewhere.
+
+```sh
+python3 experiments/timing_filter_comparison.py --data-dir ..
+```
+
+[`timing_filter_results.json`](timing_filter_results.json) contains the exact
+cutoffs, retained counts, timing percentiles, median absolute deviations,
+quarter medians, and retained counts and medians for every raw block.
