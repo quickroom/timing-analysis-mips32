@@ -1,0 +1,15 @@
+\section{Challenges and limitations}
+
+\begin{itemize}
+  \item A first attempt with a cutoff at 18{,}000, which removes only the far outliers, failed to
+        recover the training keys. The slow group of traces had to be removed as well.
+  \item The filter discards 42\% of the traces. The cause of the slow group is unknown.
+  \item The cutoff assumes that the blind recording behaves like the training recordings.
+  \item The blind recording contains a timing shift. The attacks succeed without correcting it.
+  \item The simple attack has a small margin. With less than $2^{19}$ traces it may fail without any
+        warning sign other than a failed key check.
+  \item The attacks assume that \texttt{Te4} is not fully cached at the start of each encryption and
+        that it starts on a cache-line boundary. On another build or with warm caches the attacks may
+        fail.
+  \item The master-key rankings are all-or-nothing (Section~\ref{sec:rankings}).
+\end{itemize}

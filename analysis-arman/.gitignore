@@ -1,0 +1,15 @@
+# datasets are not committed
+data
+data/
+*.tar.gz
+.venv/
+__pycache__/
+# LaTeX build products
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz
+report/generated/

@@ -1,0 +1,10 @@
+\section{Timing analysis}
+
+For a fixed pair of bytes, the bucket of a trace depends only on its ciphertext, which is uniformly
+random. All other sources of time variation, such as the other lookups of the encryption and
+interrupts, are therefore spread evenly over the 256 buckets and only add noise. Only the bucket
+$d=\kten{i}\xor\kten{j}$ collects traces that all share one extra cache hit. With about 600{,}000 kept
+traces each bucket averages about 2{,}300 traces. In the training sets the correct bucket of every
+pair $(0,j)$ has rank 1 among the 256 buckets (Section~\ref{sec:results}). The expanded attack uses the same principle with a finer
+prediction. It also counts collisions between different entries of one cache line, which occur
+$\delta = 8$ times more often than same-index collisions.
