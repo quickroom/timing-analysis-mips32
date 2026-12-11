@@ -1,0 +1,192 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,tabularx,array,amsmath}
+\usepackage[table]{xcolor}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{172C3A}
+\definecolor{accent}{HTML}{00685E}
+\definecolor{rowshade}{HTML}{EBF3F0}
+\hypersetup{pdftitle={Timing Analysis on MIPS32},pdfauthor={Alex Leal Rogers and Arman Chhetri}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\footnotesize\color{ink}Timing Analysis on MIPS32}
+\fancyfoot[R]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\Kzero}{\ensuremath{K_0}}
+\newcommand{\Kten}{\ensuremath{K_{10}}}
+\newcommand{\blind}{\texttt{t11\_blind}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% Each block presents one existing 256-entry candidate ordering.
+\newenvironment{rankblock}[1]{%
+  \begin{minipage}[t]{0.476\linewidth}
+    \textbf{\color{accent}Byte #1}\par
+    \vspace{2pt}\centering
+    \fontsize{8.2}{10}\selectfont\ttfamily
+    \setlength{\tabcolsep}{2.25pt}
+    \renewcommand{\arraystretch}{1.18}
+    \begin{tabular}{@{}r*{16}{c}@{}}
+    \toprule
+    \multicolumn{1}{@{}r}{Start} & \multicolumn{16}{c@{}}{Candidates in ascending rank order}\\
+    \midrule
+}{%
+    \bottomrule
+    \end{tabular}
+  \end{minipage}
+}
+
+\begin{document}
+\thispagestyle{plain}
+{\color{accent}\large Research Project Report\par}
+\vspace{8pt}
+{\color{ink}\fontsize{28}{32}\selectfont\bfseries Timing Analysis on MIPS32\par}
+\vspace{7pt}
+{\large Alex Leal Rogers \quad Arman Chhetri\par}
+{\small Additional group member names pending\par}
+\vspace{5pt}
+{\small December 2026 \quad Assigned dataset \blind\par}
+\vspace{12pt}
+
+\section*{Abstract}
+We evaluated timing leakage in a table-based AES-128 implementation on MIPS32 using two recordings with known keys and one assigned blind recording. Arman's simple and expanded final-round methods recovered the same key on the full blind recording. His 15-pair expanded method succeeded in five of five trials on each dataset at 32,768 raw measurements. The group's separate 120-pair implementation also recovered the blind key in a full-recording run. Re-encryption with the recovered master key reproduced all 1,048,576 supplied ciphertexts. The recorded experiments support a sample-efficiency comparison between Arman's simple and expanded methods. The 15-pair and 120-pair implementations lack a matched comparison of minimum trace count or runtime.
+
+\section{Measurement and target}
+The target was a MediaTek MT7621 with a MIPS 1004Kc core and a table-based, fully unrolled Rijndael implementation. Each row gives a 16-byte plaintext, a 16-byte ciphertext, and one scalar duration \(t\) in CPU cycles. The duration covers the encryption call with round keys already prepared. It does not provide per-round timestamps \cite{data,arman}.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l r Y@{}}
+\toprule
+Recording & Raw measurements & Role \\
+\midrule
+\texttt{t00} & 1,048,576 & Training and validation against supplied key and round keys \\
+\texttt{t01} & 1,048,576 & Training and validation under a second supplied key \\
+\blind & 1,048,576 & Assigned blind recording with no usable key label \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Timing leakage}
+The target's L1 data cache has 32-byte lines. A line can hold eight four-byte entries from a line-aligned lookup table. When later lookups reuse a line already fetched, an encryption can use fewer slow memory accesses. Many measurements are required because other accesses and system activity also affect total runtime. The final round uses one shared substitution table and omits MixColumns, which makes associations between lookup behavior and the final-round key easier to interpret \cite{arman,bm,aes}.
+
+\clearpage
+\section{Methodology}
+\textbf{Arman's simple final-round method.} Two lookups to the same table entry produce the same substitution value. In the archived analysis, this model supplies evidence about relative relationships between final-round key bytes. The timing summaries compare average durations across observation groups. Candidate validation resolves the residual ambiguity.
+
+\textbf{Arman's 15-pair expanded method.} The expanded model counts lookups to different entries within the same cache line as evidence of possible reuse. Arman's implementation compares pair-level timing summaries on 15 pairs that share one reference byte. It standardizes the summaries across pairs and combines their evidence before checking a complete candidate.
+
+\textbf{The group's 120-pair expanded method.} This implementation uses the same physical hypothesis and brings all 120 possible byte pairs into a weighted joint model. It combines the evidence with min-sum belief propagation. The extra pairs introduce a different statistical and computational trade-off. The observed full-recording result provides a second implementation's check on the recovered values \cite{compare}.
+
+\section{Preprocessing and timing variability}
+Arman's experiments keep measurements below 10,000 cycles, near the trough between the main timing peak and a slower population. The group's recorded 120-pair run keeps durations at or below twice the minimum. The minimum for \blind{} was 6,273 cycles, so the cutoff was 12,546 cycles. Counting the archived durations under this rule gives 707,738 retained traces out of 1,048,576 (67.50\%). Separately, a training-only audit compared filters on the two labeled recordings. IQR is the difference between the 75th and 25th percentiles \cite{arman,compare,filters}.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Retained (\%)} & \multicolumn{2}{c}{IQR (cycles)} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Filter & \texttt{t00} & \texttt{t01} & \texttt{t00} & \texttt{t01} \\
+\midrule
+Unfiltered & 100.00 & 100.00 & 5,260 & 5,254 \\
+Below 10,000 cycles & 57.08 & 56.99 & 320 & 325 \\
+Below 18,000 cycles & 99.72 & 99.71 & 5,253 & 5,246 \\
+At most \(1.5\times\min(t)\) & 57.07 & 56.98 & 320 & 324 \\
+At most \(2\times\min(t)\) & 69.07 & 72.90 & 438 & 528 \\
+At most \(3\times\min(t)\) & 99.73 & 99.73 & 5,253 & 5,246 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The 10,000-cycle and \(1.5\times\) minimum cutoffs retained nearly the same observations on both training recordings. The 18,000-cycle and \(3\times\) rules removed a small high-latency tail and left the unfiltered IQR nearly intact. Across consecutive 4,096-trace blocks, the \(2\times\) rule retained 63.9--72.1\% on \texttt{t00} and 70.1--76.0\% on \texttt{t01}. The unfiltered first-to-last-quarter median changed by \(-1\) and \(-2\) cycles, respectively. The central 90\% of block medians spanned 28.0 and 29.8 cycles, showing more local variation than the quarter comparison captures. These results describe the distribution and sample selection. Establishing secret-dependent leakage requires separate evidence.
+
+\clearpage
+\section{Experimental results}
+\textbf{Training validation.} On the full recordings, Arman's simple and 15-pair expanded methods and the group's 120-pair method all recovered the supplied keys, either directly after converting the round key or by recovering the exact labeled final-round key. These are checks on two fixed keys \cite{arman,compare}.
+
+\textbf{Blind result.} Both of Arman's methods recovered the master key on the full assigned recording. The group's expanded method produced the same final-round and master keys. The re-encryption audit recorded 1,048,576 matches on 1,048,576 supplied pairs \cite{arman,verify}.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Key & Recorded value for the assigned dataset \\
+\midrule
+Final-round key \(\Kten\) & \texttt{30bfd5db843251e52c3d452e7522a7c2} \\
+Master key \(\Kzero\) & \texttt{ff418fff04b26dda29b32b5849a6f1b9} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Arman's matched subset study}
+Both of Arman's methods used the same subsets and filter. The archived study used five random subsets at each non-full size and one run on each full recording. Table~\ref{tab:trials} reports the number of trials in which the correct key was confirmed. The nominal sizes are raw observations before filtering \cite{trials}.
+
+\begin{table}[h!]
+\centering
+\small
+\begin{tabular}{@{}r cc cc cc@{}}
+\toprule
+& \multicolumn{2}{c}{\texttt{t00}} & \multicolumn{2}{c}{\texttt{t01}} & \multicolumn{2}{c}{\blind} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Raw traces & Simple & 15-pair & Simple & 15-pair & Simple & 15-pair \\
+\midrule
+8,192     & 0/5 & 0/5 & 0/5 & 0/5 & 0/5 & 0/5 \\
+16,384    & 0/5 & 1/5 & 0/5 & 0/5 & 0/5 & 0/5 \\
+\rowcolor{rowshade}
+32,768    & 0/5 & 5/5 & 0/5 & 5/5 & 0/5 & 5/5 \\
+65,536    & 0/5 & 5/5 & 0/5 & 5/5 & 0/5 & 5/5 \\
+131,072   & 0/5 & 5/5 & 0/5 & 5/5 & 0/5 & 5/5 \\
+262,144   & 4/5 & 5/5 & 5/5 & 5/5 & 3/5 & 5/5 \\
+524,288   & 5/5 & 5/5 & 5/5 & 5/5 & 5/5 & 5/5 \\
+1,048,576 & 1/1 & 1/1 & 1/1 & 1/1 & 1/1 & 1/1 \\
+\bottomrule
+\end{tabular}
+\caption{Verified full-key recoveries in Arman's subset study. The 32,768-trace subsets retained about 18,700 observations after filtering.}
+\label{tab:trials}
+\end{table}
+
+\subsection{What the two expanded implementations establish}
+The 15-pair implementation achieved five recoveries out of five at the smallest tested size where it consistently succeeded across all three recordings. The successful 120-pair blind run used 707,738 filtered timing traces from the full archive of 1,048,576 raw observations. The minimum number of traces required for recovery remains unknown. The separate verification checked every recorded plaintext--ciphertext pair. The two implementations were not benchmarked on identical subsets under a common filter. The 120-pair implementation computes eight times as many pair tables, but the table count alone cannot determine elapsed time. Per-table computation, candidate processing, and verification also affect runtime. Arman's runtime discussion compares his simple and expanded implementations \cite{arman,compare}.
+
+\clearpage
+\section{Master-key rankings}
+AES-128's key schedule maps a complete master key to its round keys. A full final-round key uniquely determines the master key. At each reversed step, the forward key-schedule update can be undone because XOR is self-inverse and the required round transform can be computed from the available schedule words. Repeating that reversal returns the initial four words, which constitute \(\Kzero\). The inverse mapping operates on a complete round key and can mix information from several round-key bytes \cite{aes}.
+
+Appendix~\ref{sec:rankings} reproduces the archived 15-pair expanded \(\Kzero\) rankings for \blind. In Arman's ranking analysis, complete ranked \(\Kten\) candidates were converted to complete \(\Kzero\) candidates. The analysis promoted the candidate that passed the AES check, then ordered values at each master-key byte position by their first occurrence in the candidate list. Each appendix block contains each hexadecimal byte value exactly once. The 16 leading entries reconstruct the verified master key. The order below rank 1 reflects the candidate enumeration procedure and should not be interpreted as calibrated byte probabilities. The appendix therefore belongs to the 15-pair analysis. The 120-pair result supplies an independent full-key result and verification record \cite{trials,verify}.
+
+\section{Challenges and limitations}
+\textbf{Measurement noise and cache state.} The slower timing population materially changes the timing distribution. The source of the slower population was not established. Cache warmth, table alignment, and unrelated activity can all change the chance that sharing a line saves time. The same timing threshold need not select the same population on a different build or device.
+
+\textbf{Diagnostic methods.} The first-round difference-of-means reference, timing correlation variants, profiled templates, and a small neural model produced byte-level rankings. None produced a verified complete blind key in the reported runs. Their place in the project is to document the limits of those diagnostics. The headline comparison uses the successful final-round methods. The training-set sensitivity checks and the descriptive filter audit answer separate questions \cite{compare,filters}.
+
+\textbf{Scope of the evidence.} The subset counts summarize five draws from each fixed recording. They do not establish a general sample threshold across devices or keys. A matched comparison of the two expanded implementations would require common subsets, preprocessing, verification criteria, and elapsed-time measurement. The result concerns a specific table-based implementation and motivates evaluating constant-time alternatives on the target platform.
+
+\begingroup
+\small
+\setlength{\parskip}{0pt}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}
+\bibitem{aes} NIST. \emph{Advanced Encryption Standard (AES)}. FIPS 197-upd1, 2023. \url{https://doi.org/10.6028/NIST.FIPS.197-upd1}.
+\bibitem{bm} J. Bonneau and I. Mironov. Cache-collision timing attacks against AES. \emph{CHES 2006}, LNCS 4249, pp. 201--215.
+\bibitem{arman} A. Chhetri. \emph{Timing Analysis on MIPS32}. Project repository, \path{analysis-arman/report/report.pdf}.
+\bibitem{trials} A. Chhetri. Trial log and ranking outputs. Project repository, \path{analysis-arman/results/}.
+\bibitem{data} Group project. Trace format and measurement notes. Project repository, \path{DATA_GUIDE.md}.
+\bibitem{compare} Group project. Implementation comparison. Project repository, \path{ARMAN_METHOD_COMPARISON.md}.
+\bibitem{verify} Group project. Blind candidate verification record. Project repository, \path{breakthroughs/t11/t11_candidate_recovery.json}.
+\bibitem{filters} Group project. Training timing filter audit. Project repository, \path{experiments/timing_filter_results.json}.
+\end{thebibliography}
+\endgroup
+
+\clearpage
+\appendix
+\section{Complete blind master-key rankings}\label{sec:rankings}
+Read each byte block left to right, then down. The \textbf{Start} column
+gives the rank of the first value in that row. The list is ordered from rank
+1 to rank 256. All values are hexadecimal bytes.
+\input{rankings-expanded.tex}
+
+\end{document}
