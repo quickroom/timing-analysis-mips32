@@ -20,6 +20,11 @@ K0  = ff418fff04b26dda29b32b5849a6f1b9
 Our exhaustive AES check matches `1,048,576 / 1,048,576` blind
 plaintext/ciphertext pairs.
 
+Arman's 15-pair method demonstrated recovery at a smaller tested sample size.
+The two implementations have no published comparison on identical trace
+subsets with a common filter and runtime measurement. Their relative trace
+requirements and wall-clock speed remain undetermined.
+
 ## What each project implements
 
 | Area | This project | analysis arman |
@@ -71,10 +76,9 @@ ways:
 3. It solves the global 16-byte problem with min-sum belief propagation rather
    than selecting each partner independently from the `(0,j)` tables.
 
-Arman's method is simpler and faster. Our method uses more constraints and is
-more explicitly global. The fact that both recover the same key is strong
-independent evidence that the leakage model, not an accidental byte-ranking
-artifact, is responsible for the result.
+Arman's method computes fewer pair tables. Both implementations recovered
+the same verified key using the shared leakage model. The saved runs establish
+agreement on the result, while relative speed requires a matched benchmark.
 
 ### Arman's linear regression method
 
@@ -104,24 +108,36 @@ this project. Thus Arman's expanded method works, not merely because the CSV
 rankings say so, but because the resulting master key encrypts every blind
 plaintext to its supplied ciphertext.
 
-## Results and trace efficiency
+## Trace count and runtime
 
-Arman's `results/RANKINGS.md` reports that, after the `t < 10,000` filter:
+In Arman's subset study, 32,768 raw traces was the smallest tested size at
+which the 15-pair expanded method reported a mean K0 byte rank of 1.0 on all
+three datasets. The study used five random subsets per size and retained about
+18,700 traces per subset at that size with the `t < 10,000` cycles filter.
+The reported ranks include AES candidate verification. [Arman's subset results](analysis-arman/results/RANKINGS.md)
 
-- the expanded attack reaches mean K0 rank 1.0 at approximately 32,768 raw
-  traces on all three datasets;
-- the simple attack generally needs approximately 262,144–524,288 raw traces;
-- at the full 1,048,576-trace size, both attacks rank all 16 K0 bytes first.
+Our 120-pair method recovered the blind key using the full 1,048,576-trace
+archive as input, with the `t <= 2 * min(t)` filter. That archive size was the
+recorded test input. The saved runs leave the smallest successful subset size
+for the 120-pair method undetermined. Because the two methods were evaluated
+with different filters and sample sizes, the results establish a smaller
+**demonstrated** sample size for the 15-pair method. A comparison of how many
+traces each method needs under the same conditions remains open.
+[Our experiment notes](experiments/README.md)
 
-These trace-count results are valuable additions to the project because our
-original validation focused mainly on full-dataset correctness and method
-comparison. They provide a clearer efficiency comparison between the simple
-and expanded final-round attacks.
+The 120-pair method computes eight times as many pair tables as the 15-pair
+method. That ratio counts tables. Per-table implementation costs, candidate
+processing, and verification also contribute to wall-clock time. Arman's
+reported runtimes compare his own simple and expanded methods. There are no
+matched elapsed-time measurements for the 15-pair and 120-pair implementations,
+so the results cannot establish which one runs faster or by how much.
+[Arman's runtime discussion](analysis-arman/report/sections/05-comparison.tex)
 
-The reported gain is theoretically sensible: a 32-byte line contains eight
-four-byte table entries, so same-line collisions occur more frequently than
-same-index collisions. The expanded attack therefore gets a larger timing
-signal, at the cost of a larger pairwise search.
+Arman's simple-versus-expanded subset study is a separate comparison. In that
+study, the simple method recovered the key in some 262,144-trace trials and
+reached a reported mean rank of 1.0 across all three datasets at 524,288 raw
+traces. Those figures describe the two methods in Arman's study.
+[Arman's subset results](analysis-arman/results/RANKINGS.md)
 
 ## Ranking caveats
 
