@@ -1,0 +1,24 @@
+\section{Key rankings}
+\label{sec:rankings}
+
+Each byte of $K_0$ depends on all 16 bytes of $K_{10}$ through the reversed key schedule. We therefore
+rank master-key bytes through full key candidates, following the idea of key
+enumeration~\cite{enum}. The rankings in Appendix~\ref{app:rankings} come from the 15-pair expanded
+attack.
+\begin{enumerate}
+  \item The attack gives a cost of every value of every $K_{10}$ byte, the best total cost over the
+        15 pair tables.
+  \item A best-first search lists the 8{,}192 cheapest full candidates in order of total cost.
+  \item Each candidate is converted to $K_0$ by reversing the key schedule and checked on one known
+        plaintext--ciphertext pair. A candidate that passes moves to the front of the list.
+  \item For each byte of $K_0$, the 256 values are ranked in the order in which they first appear in
+        the list. All 256 values appear for every byte.
+\end{enumerate}
+
+For \blind{} the correct value of all 16 bytes has rank 1, a mean rank of 1.0. The simple attack gives
+the same result.
+
+The rankings are all-or-nothing. A single wrong byte of $K_{10}$ changes all 16 bytes of $K_0$ after
+the schedule is reversed. If the candidate list contains the exact $K_{10}$, every byte has rank 1.
+Otherwise all ranks are close to random, which explains the jump in Table~\ref{tab:rankn}. Positions 2
+to 256 of the appendix come from wrong candidates and carry no information.

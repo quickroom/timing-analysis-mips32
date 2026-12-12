@@ -1,0 +1,22 @@
+\section{Challenges and limitations}
+
+\begin{itemize}
+  \item A first attempt with a cutoff at 18{,}000, which removes only the far outliers, failed to
+        recover the training keys. The slow group of traces had to be removed as well.
+  \item The 10{,}000 filter discards 42\% of the traces. The cause of the slow group is unknown.
+  \item With the $2\cdot\min(t)$ filter, the expanded attack recovered the training keys only when all
+        120 pairs were combined by belief propagation. Versions with 16 adjacent pairs, or with coordinate descent
+        over the 120 pairs, failed.
+  \item Several other methods were tried and did not recover the key. These are a first-round
+        difference-of-means attack, correlation with Hamming-weight models, profiled templates and a
+        small neural network. The first-round attack observes only the upper five bits of each table
+        index, so it cannot separate the eight entries of a cache line.
+  \item The cutoffs assume that the blind recording behaves like the training recordings. The blind
+        recording contains a timing shift, and the attacks succeed without correcting it.
+  \item The simple attack has a small margin. With less than $2^{19}$ traces it may fail without any
+        warning sign other than a failed key check.
+  \item The attacks assume that \texttt{Te4} is not fully cached at the start of each encryption and
+        that it starts on a cache-line boundary. On another build or with warm caches the attacks may
+        fail.
+  \item The master-key rankings are all-or-nothing (Section~\ref{sec:rankings}).
+\end{itemize}

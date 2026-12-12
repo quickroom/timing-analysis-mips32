@@ -1,0 +1,52 @@
+\section{Attack comparison}
+
+Table~\ref{tab:compare} summarises the attacks. To compare the simple and the 15-pair expanded attack,
+we drew random subsets of $N$ raw traces (five per size), applied the same filter, and recorded the
+mean rank of the correct master-key byte (Table~\ref{tab:rankn}). For \blind{} the reference is the
+recovered key. The training sets show similar thresholds.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{llll}
+\toprule
+ & Simple & Expanded, 15 pairs & Expanded, 120 pairs \\
+\midrule
+Detected collision & same table index & same cache line & same cache line \\
+Hypotheses per pair & 256 XOR values & 65{,}536 byte pairs & 65{,}536 byte pairs \\
+Combination of pairs & XOR chain from byte 0 & best partner of $\kten{0}$ & belief propagation \\
+Timing filter & $t < 10{,}000$ & $t < 10{,}000$ & $t \le 2\cdot\min(t)$ \\
+Raw traces for rank 1 & $2^{19}$ & $2^{15}$ & $2^{20}$ tested \\
+\bottomrule
+\end{tabular}
+\caption{Simple and expanded final-round attacks.}
+\label{tab:compare}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+Raw traces & Simple & Expanded, 15 pairs \\
+\midrule
+$2^{13}$ & 135 & 139 \\
+$2^{14}$ & 132 & 131 \\
+$2^{15}$ & 121 & \textbf{1} \\
+$2^{16}$ & 126 & \textbf{1} \\
+$2^{17}$ & 116 & \textbf{1} \\
+$2^{18}$ & 53 & \textbf{1} \\
+$2^{19}$ & \textbf{1} & \textbf{1} \\
+$2^{20}$ & \textbf{1} & \textbf{1} \\
+\bottomrule
+\end{tabular}
+\caption{Mean rank of the correct $K_0$ byte for \blind{} over five random subsets
+  (1 is best, about 128 is guessing).}
+\label{tab:rankn}
+\end{table}
+
+The expanded attack reaches rank 1 from $2^{15}$ raw traces. The simple attack needs $2^{19}$.
+The expanded attack sees eight times more collisions, one for each table entry in a cache line.
+Bonneau and Mironov~\cite{bm} report a similar gain on a Pentium III. The 120-pair attack was run on
+the full datasets only, so its minimum number of traces is unknown. It builds eight times as many pair
+tables as the 15-pair attack.

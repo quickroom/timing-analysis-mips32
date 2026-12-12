@@ -1,0 +1,52 @@
+\section{Attack methodology}
+
+\paragraph{Cache-collision model.} At the start of an encryption the AES tables are at least partly
+outside the cache. The first lookup that touches a cache line misses and loads the line. A later
+lookup in the same encryption that touches the same line hits. Two lookups on one line therefore save
+one miss, and the encryption is slightly faster on average~\cite{bm}. One saved miss is small
+compared with the noise of a single trace, so every attack compares average times over many traces.
+
+\paragraph{Final round.} The last AES round has no MixColumns step~\cite{aes}, so each ciphertext
+byte is produced by one table lookup and one key byte,
+\[
+  c_i = \kten{i} \xor S[x],
+\]
+where $S$ is the S-box, read from the table \texttt{Te4}. All 16 lookups of this round use the same
+table, so any two of them can collide.
+
+\paragraph{Simple final-round attack.} Consider ciphertext bytes $i$ and $j$. If both lookups use the
+same index, they return the same value $\alpha$ and
+$c_i \xor c_j = (\kten{i}\xor\alpha)\xor(\kten{j}\xor\alpha) = \kten{i}\xor\kten{j}$. If the indices
+differ, the outputs differ because $S$ is a permutation, and $c_i\xor c_j \ne \kten{i}\xor\kten{j}$.
+Hence a same-index collision occurs exactly when $c_i\xor c_j = \kten{i}\xor\kten{j}$~\cite{bm}.
+The attack sorts the traces into 256 buckets by $d = c_i \xor c_j$ and averages the time in each
+bucket. The bucket $d = \kten{i}\xor\kten{j}$ holds only traces with a collision and has the lowest
+average. The pairs $(0,j)$ for $j=1,\dots,15$ give $\Delta_j = \kten{0}\xor\kten{j}$. The remaining
+byte $\kten{0}$ is found by trying its 256 values and checking each resulting key on one known
+plaintext--ciphertext pair.
+
+\paragraph{Expanded final-round attack.} A cache hit also occurs when two lookups use different
+indices on the same line. The expanded attack guesses both key bytes $(g_i, g_j)$ and predicts a
+collision when~\cite{bm}
+\[
+  \big(S^{-1}[c_i\xor g_i] \gg 3\big) = \big(S^{-1}[c_j\xor g_j] \gg 3\big).
+\]
+The score of a guess is the average time of the traces it predicts as collisions, and the correct pair
+has the lowest score. Each byte pair gives a $256\times256$ table of scores. We computed the tables
+from a histogram of time sums and counts over $(c_i, c_j)$, which reduces the cost to a few matrix
+products per pair. Two versions combine the tables into a full key.
+\begin{itemize}
+  \item \emph{15 pairs.} The tables $T_j$ of the pairs $(0,j)$ are standardised. Each candidate $g_0$
+        for $\kten{0}$ is scored by $\sum_{j} \min_{g_j} T_j[g_0, g_j]$. The candidates are tested in
+        this order, the other bytes are set to $\arg\min_{g_j} T_j[g_0, g_j]$, and each full key is
+        checked on a known plaintext--ciphertext pair.
+  \item \emph{120 pairs.} All 120 byte pairs are used. In each table the 16 lowest entries receive
+        weights 16 down to 1 and all other entries receive weight 0. Min-sum belief propagation over
+        the 16 key bytes then finds the $K_{10}$ with the largest total weight~\cite{bm}.
+\end{itemize}
+
+\paragraph{From $K_{10}$ to $K_0$.} All attacks recover the last round key $K_{10}$. The AES-128 key
+schedule is invertible~\cite{aes}. With round-key words $w_i$, the expansion is
+$w_i = w_{i-4} \xor f(w_{i-1})$, where $f$ applies RotWord, SubWord and the round constant when
+$i \equiv 0 \pmod 4$ and is the identity otherwise. Solving for $w_{i-4}$ and applying this from
+$i=43$ down to $i=4$ yields $K_0 = (w_0,\dots,w_3)$.
